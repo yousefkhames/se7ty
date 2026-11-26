@@ -1,0 +1,11 @@
+{
+  "name": "Se7ty - صحتي",
+  "short_name": "Se7ty",
+  "description": "Symptom and doctor-visit diary with a printable summary for your doctor.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf7ef",
+  "theme_color": "#0f5c5c",
+  "icons": [{ "src": "assets/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

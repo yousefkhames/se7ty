@@ -1,0 +1,1 @@
+{ "name": "se7ty", "version": "1.0.0", "description": "Symptom and doctor-visit diary. Static, private, Arabic and English.", "license": "MIT", "scripts": { "test": "node --test tests/core.test.js", "serve": "python3 -m http.server 8741", "e2e": "node tests/e2e.js" }, "devDependencies": { "puppeteer-core": "^24.0.0" } }

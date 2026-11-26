@@ -139,3 +139,13 @@ test('sample data is valid and clean', () => {
   assert.equal(C.sanitize(s).symptoms.length, s.symptoms.length);
   assert.ok(!JSON.stringify(s).match(/lorem|asdf|xxx/i));
 });
+
+test('Arabic sample data translates every free-text field and stays valid', () => {
+  const a = C.sampleState(TODAY, 'ar'), e = C.sampleState(TODAY, 'en');
+  assert.equal(a.symptoms.length, e.symptoms.length);
+  const latin = /[A-Za-z]{3,}/;
+  for (const x of a.symptoms) for (const k of ['name', 'area', 'trigger', 'notes']) assert.ok(!latin.test(x[k]), k + ': ' + x[k]);
+  for (const x of a.visits) for (const k of ['doctor', 'specialty', 'reason', 'diagnosis', 'advice']) assert.ok(!latin.test(x[k]), k + ': ' + x[k]);
+  for (const x of a.meds) for (const k of ['name', 'dose', 'freq', 'reason', 'notes']) assert.ok(!latin.test(x[k]), k + ': ' + x[k]);
+  assert.equal(C.sanitize(a).symptoms.length, a.symptoms.length);
+});

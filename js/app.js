@@ -76,7 +76,7 @@
   window.addEventListener('hashchange', function () { render(); window.scrollTo(0, 0); });
 
   /* ---------- shared pieces ---------- */
-  function sevBadge(n) { return h('span', { class: 'sevbadge', text: num(n) + '/10' }); }
+  function sevBadge(n) { return h('span', { class: 'sevbadge', dir: 'ltr', text: num(n) + '/10' }); }
 
   function actions(kind, item) {
     return h('div', { class: 'acts no-print' }, [
@@ -132,7 +132,7 @@
 
   function loadSample() {
     var keep = state.lang;
-    state = C.sampleState(C.todayStr()); state.lang = keep;
+    state = C.sampleState(C.todayStr(), lang); state.lang = keep;
     persist(); render(); toast(t('sampleLoaded'));
   }
 
@@ -350,8 +350,8 @@
     else {
       var rows = sum.symptoms.map(function (g) {
         return h('tr', null, [
-          h('td', null, [h('b', { text: g.name })]), h('td', { text: num(g.count) }), h('td', { text: g.avg + ' / 10' }), h('td', { text: g.max + ' / 10' }),
-          h('td', { text: fmtShort(g.first) + ' → ' + fmtShort(g.last) }),
+          h('td', null, [h('b', { text: g.name })]), h('td', { text: num(g.count) }), h('td', { class: 'num', dir: 'ltr', text: g.avg + '/10' }), h('td', { class: 'num', dir: 'ltr', text: g.max + '/10' }),
+          h('td', { class: 'num', text: fmtShort(g.first) + ' → ' + fmtShort(g.last) }),
           h('td', null, [miniSpark(g.entries), h('span', { class: 'tr-' + g.trend, text: ' ' + t({ up: 'trendUp', down: 'trendDown', flat: 'trendFlat' }[g.trend]) })])
         ]);
       });
@@ -364,7 +364,7 @@
     if (!sum.meds.length) s.appendChild(h('p', { class: 'meta', text: t('none') }));
     else s.appendChild(h('div', { class: 'tablewrap' }, [h('table', null, [
       h('thead', null, [h('tr', null, [h('th', { text: t('medicine') }), h('th', { text: t('dose') }), h('th', { text: t('freq') }), h('th', { text: t('period') }), h('th', { text: t('reason') })])]),
-      h('tbody', null, sum.meds.map(function (m) { return h('tr', null, [h('td', null, [h('b', { text: m.name })]), h('td', { text: m.dose }), h('td', { text: m.freq }), h('td', { text: fmtShort(m.start) + ' → ' + (m.end ? fmtShort(m.end) : t('ongoing')) }), h('td', { text: m.reason })]); }))])]));
+      h('tbody', null, sum.meds.map(function (m) { return h('tr', null, [h('td', null, [h('b', { text: m.name })]), h('td', { text: m.dose }), h('td', { text: m.freq }), h('td', { class: 'num', text: fmtShort(m.start) + ' → ' + (m.end ? fmtShort(m.end) : t('ongoing')) }), h('td', { text: m.reason })]); }))])]));
 
     s.appendChild(h('h3', { text: t('visits') }));
     if (!sum.visits.length) s.appendChild(h('p', { class: 'meta', text: t('none') }));
@@ -454,7 +454,11 @@
     else res = C.normMed({ id: id, name: V('f_name'), dose: V('f_dose'), freq: V('f_freq'), start: V('f_start'), end: V('f_end'), reason: V('f_reason'), notes: V('f_notes') });
     if (!res.ok) {
       var key = { name: 'errName', date: 'errDate', doctor: 'errDoctor', range: 'errRange' }[res.error];
-      var er = $('#formErr'); er.textContent = t(key); er.hidden = false; return;
+      var er = $('#formErr'); er.textContent = t(key); er.hidden = false;
+      $$('#formFields [aria-invalid]').forEach(function (x) { x.removeAttribute('aria-invalid'); });
+      var fid = { symptom: { name: 'f_name', date: 'f_date' }, visit: { doctor: 'f_doctor', date: 'f_date' }, med: { name: 'f_name', date: 'f_start', range: 'f_end' } }[k][res.error];
+      var bad = fid && $('#' + fid); if (bad) { bad.setAttribute('aria-invalid', 'true'); bad.setAttribute('aria-describedby', 'formErr'); bad.focus(); }
+      return;
     }
     C.upsert(listOf(k), res.value); persist(); closeForm(); render(); toast(t('saved'));
   }
@@ -495,6 +499,7 @@
   });
   $$('#settingsDlg').forEach(function (d) { d.addEventListener('click', function (e) { if (e.target === d) d.close(); }); });
 
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(function () {});
   persist();
   render();
   window.__se7ty = { get state() { return state; } };

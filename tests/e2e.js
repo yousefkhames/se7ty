@@ -17,7 +17,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await page.goto(BASE, { waitUntil: 'networkidle0' });
   await page.evaluate(() => localStorage.clear()); await page.reload({ waitUntil: 'networkidle0' });
   const txt = sel => page.$eval(sel, e => e.textContent);
-  const click = async sel => { await page.waitForSelector(sel, { visible: true }); await page.click(sel); };
+  const click = async sel => { await page.waitForSelector(sel, { visible: true }); await page.$eval(sel, e => { e.scrollIntoView({ block: 'center' }); e.click(); }); };
   const type = async (sel, v) => { await page.waitForSelector(sel, { visible: true }); await page.$eval(sel, e => { e.value = ''; }); await page.type(sel, v); };
   const setVal = (sel, v) => page.$eval(sel, (e, v) => { e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }, v);
   const shot = async name => { if (SHOTS) await page.screenshot({ path: SHOTS + '/' + name + '.png' }); };
@@ -40,6 +40,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await page.waitForSelector('#formDlg[open]');
   await click('#formSave');
   ok((await txt('#formErr')).includes('name'), 'empty name rejected with message');
+  ok(await page.evaluate(() => document.activeElement.id === 'f_name' && document.activeElement.getAttribute('aria-invalid') === 'true'), 'invalid field is focused and flagged for screen readers');
   await type('#f_name', 'Headache');
   await setVal('#f_severity', '7');
   await type('#f_area', 'Temples');
@@ -88,7 +89,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await page.waitForSelector('#tl');
   ok((await page.$$('#tl li')).length === 3, 'timeline has 3 entries');
   await click('[data-filter="visit"]');
-  ok((await page.$$('#tl li')).length === 1, 'filter visits -> 1');
+  ok((await page.$$('#tl li')).length === 1, 'filter visits -> 1 got ' + (await page.$$('#tl li')).length + ' ' + (await txt('#tl')).slice(0,200));
   await click('[data-filter="all"]');
   await type('#searchBox', 'paracet');
   ok((await page.$$('#tl li')).length === 1, 'search finds medicine');
@@ -164,9 +165,44 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
   ok(errors.length === 0, 'no console/page errors ' + JSON.stringify(errors));
 
+  // Arabic sample data
+  await page.evaluate(() => { localStorage.clear(); localStorage.setItem('se7ty.v1', JSON.stringify({ lang: 'ar' })); location.hash = '#/home'; }); await page.reload({ waitUntil: 'networkidle0' });
+  await click('#sampleBtn'); await page.waitForSelector('#tl .entry');
+  ok((await txt('#tl')).includes('صداع') && !(await txt('#tl')).includes('Headache'), 'sample data loads in Arabic when UI is Arabic');
+  await click('.fab'); await page.waitForSelector('#formDlg[open]'); await sleep(300); await shot('form-ar');
+  await page.keyboard.press('Escape');
+  ok(await page.$('#formDlg[open]') === null, 'Escape closes the form');
+  await click('#langBtn');
+
+  // import a backup file, bad file rejected, long text and 300 entries do not break layout
+  await page.evaluate(() => { localStorage.clear(); location.hash = '#/home'; }); await page.reload({ waitUntil: 'networkidle0' });
+  const fs = require('fs');
+  const good = { symptoms: [{ name: 'Back pain', date: '2026-11-20', severity: 6 }], visits: [], meds: [] };
+  fs.writeFileSync('/tmp/good.json', JSON.stringify(good)); fs.writeFileSync('/tmp/bad.json', '{"nope":true}');
+  await click('#settingsBtn');
+  let inp = await page.$('#importFile'); await inp.uploadFile('/tmp/bad.json');
+  await page.waitForFunction(() => document.querySelector('#toast') && !document.querySelector('#toast').hidden && document.querySelector('#toast').textContent.length > 0);
+  ok((await txt('#toast')).includes('not a valid'), 'invalid backup rejected');
+  inp = await page.$('#importFile'); await inp.uploadFile('/tmp/good.json');
+  await page.waitForFunction(() => document.querySelector('#tl') && document.querySelector('#tl').textContent.includes('Back pain'));
+  ok(true, 'valid backup imported');
+  const big = { symptoms: Array.from({ length: 300 }, (_, i) => ({ name: i % 2 ? 'W'.repeat(70) : 'Cough', date: '2026-11-' + String(1 + (i % 25)).padStart(2, '0'), severity: 1 + (i % 10), notes: 'n'.repeat(900) })), visits: [], meds: [] };
+  fs.writeFileSync('/tmp/big.json', JSON.stringify(big));
+  await click('#settingsBtn'); inp = await page.$('#importFile'); await inp.uploadFile('/tmp/big.json');
+  await page.waitForFunction(() => document.querySelectorAll('#tl li').length === 300);
+  ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'long text and 300 entries: no horizontal overflow');
+
+  // offline: service worker caches the shell
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload({ waitUntil: 'networkidle0' });
+  await page.setOfflineMode(true);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  ok((await txt('.brand-text b')).includes('Se7ty') || (await txt('.brand-text b')).includes('صحتي'), 'app opens offline after first visit');
+  await page.setOfflineMode(false);
+
   // desktop screenshot + layout
   await page.setViewport({ width: 1280, height: 800 });
-  await page.evaluate(() => { localStorage.clear(); }); await page.goto(BASE + '#/home', { waitUntil: 'networkidle0' });
+  await page.evaluate(() => { localStorage.clear(); location.hash = '#/home'; }); await page.reload({ waitUntil: 'networkidle0' });
   await click('#sampleBtn'); await page.waitForSelector('#tl .entry'); await sleep(2800);
   ok(await page.$eval('body', () => document.documentElement.scrollWidth <= innerWidth + 1), 'no horizontal overflow on desktop');
   await shot('desktop');

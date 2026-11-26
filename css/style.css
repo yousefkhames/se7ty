@@ -48,6 +48,7 @@ a{color:var(--teal2)}
 
 main{max-width:980px;margin:0 auto;padding:4px 16px 16px;outline:none}
 .view h1{font-size:1.55rem}
+.view h2{margin-top:.2em}
 .view>header.vh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0 16px}
 .vh p{margin:0;color:var(--ink2);font-size:.92rem}
 
@@ -144,6 +145,7 @@ textarea{min-height:76px;resize:vertical}
 .sheet table{width:100%;border-collapse:collapse;font-size:.9rem}
 .sheet th,.sheet td{text-align:start;padding:6px 8px;border-bottom:1px solid #e6e1d4;vertical-align:top}
 .sheet th{font-size:.75rem;color:#555;text-transform:uppercase}
+.sheet td.num{white-space:nowrap}
 .sheet .tablewrap{overflow-x:auto}
 .sheet .meta{color:#555;font-size:.85rem}
 .sheet .disc{margin-top:18px;border-top:1px dashed #bbb;padding-top:8px;font-size:.8rem;color:#555}
@@ -166,7 +168,8 @@ textarea{min-height:76px;resize:vertical}
   .two{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}
   .fab{bottom:24px}
   .toast{bottom:24px}
-  .hero{padding:30px 32px 82px}
+  .hero{padding:28px 32px 72px}
+  .view h1{font-size:1.8rem}
   .hero h1{font-size:2.1rem}
 }
 @media (max-width:380px){.f2{grid-template-columns:1fr}.brand-text small{display:none}}

@@ -229,7 +229,7 @@
   }
 
   /* ---- sample data (clean, relative to a given today) ---- */
-  function sampleState(today) {
+  function sampleState(today, lang) {
     var d = function (n) { return addDays(today, -n); };
     var s = emptyState();
     s.profile = { name: 'Sara Ahmed', age: '34', notes: 'No known drug allergies' };
@@ -253,6 +253,25 @@
       { id: 'ma1', name: 'Paracetamol', dose: '500 mg', freq: 'When needed, max 3 per day', start: d(14), end: d(5), reason: 'Headache', notes: 'After food' },
       { id: 'ma2', name: 'Vitamin D3', dose: '1000 IU', freq: 'Once daily', start: d(12), end: '', reason: 'Low level in last blood test', notes: '' }
     ];
+    if (lang === 'ar') {
+      var M = {
+        'Sara Ahmed': 'سارة أحمد', 'No known drug allergies': 'مفيش حساسية من أدوية', 'Headache': 'صداع', 'Nausea': 'غثيان', 'Fatigue': 'إرهاق',
+        'Forehead': 'الجبهة', 'Temples': 'الصدغ', 'Stomach': 'المعدة', 'Whole body': 'الجسم كله', 'Long screen time': 'قعدة طويلة قدام الشاشة',
+        'Skipped lunch': 'فوّت الغدا', 'Poor sleep': 'نوم قليل', 'Stress at work': 'ضغط في الشغل', 'After spicy dinner': 'بعد عشا حار', 'With headache': 'مع الصداع',
+        'Lasted about 3 hours': 'استمر حوالي ٣ ساعات', 'Light bothered me': 'الضوء كان مضايقني', 'Took paracetamol, partial relief': 'أخدت باراسيتامول وارتحت شوية',
+        'Better after eye test and new glasses': 'أحسن بعد كشف النظر والنظارة الجديدة', 'Mild only': 'خفيف بس', 'Morning': 'الصبح', 'Hard to focus after lunch': 'صعب أركز بعد الغدا', 'Slept 8 hours': 'نمت ٨ ساعات',
+        'Dr. Mona Hassan': 'د. منى حسن', 'General practice': 'طب عام', 'Recurring headaches for two weeks': 'صداع متكرر من أسبوعين',
+        'Tension type headache, eye strain suspected': 'صداع توتري ومشتبه في إجهاد العين', 'Drink more water, regular meals, eye test, screen breaks every hour': 'شرب مياه أكتر، وجبات منتظمة، كشف نظر، راحة من الشاشة كل ساعة',
+        'Dr. Karim Nabil': 'د. كريم نبيل', 'Ophthalmology': 'عيون', 'Eye test': 'كشف نظر', 'Mild astigmatism, new glasses prescribed': 'استجماتيزم بسيط وتم وصف نظارة جديدة', 'Wear glasses for screen work': 'البس النظارة وقت الشاشة',
+        'Paracetamol': 'باراسيتامول', '500 mg': '٥٠٠ مجم', 'When needed, max 3 per day': 'عند الحاجة، بحد أقصى ٣ في اليوم', 'After food': 'بعد الأكل',
+        'Vitamin D3': 'فيتامين د٣', '1000 IU': '١٠٠٠ وحدة', 'Once daily': 'مرة يوميا', 'Low level in last blood test': 'نقص في آخر تحليل'
+      };
+      var tr = function (v) { return Object.prototype.hasOwnProperty.call(M, v) ? M[v] : v; };
+      s.profile.name = tr(s.profile.name); s.profile.notes = tr(s.profile.notes);
+      s.symptoms.forEach(function (x) { x.name = tr(x.name); x.area = tr(x.area); x.trigger = tr(x.trigger); x.notes = tr(x.notes); });
+      s.visits.forEach(function (x) { ['doctor', 'specialty', 'reason', 'diagnosis', 'advice'].forEach(function (k) { x[k] = tr(x[k]); }); });
+      s.meds.forEach(function (x) { ['name', 'dose', 'freq', 'reason', 'notes'].forEach(function (k) { x[k] = tr(x[k]); }); });
+    }
     return s;
   }
 
