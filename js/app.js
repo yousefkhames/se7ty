@@ -379,8 +379,13 @@
     var r = sumRange(), sum = C.summary(state, r.from, r.to, C.todayStr());
     var txt = C.summaryText(sum, I18N[lang], fmtDate);
     var done = function () { toast(t('copied')); };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, function () { toast(t('copyFail')); });
-    else toast(t('copyFail'));
+    var fallback = function () {
+      var ta = h('textarea', { 'aria-hidden': 'true', style: 'position:fixed;opacity:0;top:0' }); ta.value = txt; document.body.appendChild(ta); ta.select();
+      var okc = false; try { okc = document.execCommand('copy'); } catch (e) { okc = false; }
+      ta.remove(); if (okc) done(); else toast(t('copyFail'));
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fallback);
+    else fallback();
   }
 
   /* ---------- forms ---------- */

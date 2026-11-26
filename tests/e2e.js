@@ -131,6 +131,11 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await page.evaluate(() => location.hash = '#/summary');
   ok((await txt('#sheet')).includes('Sara Ahmed'), 'patient name persists');
   ok(await page.$eval('#printBtn', b => !!b), 'print button present');
+  await browser.defaultBrowserContext().overridePermissions(BASE.replace(/\/$/, ''), ['clipboard-read', 'clipboard-write']);
+  await click('#copyBtn');
+  await page.waitForFunction(() => document.querySelector('#toast') && !document.querySelector('#toast').hidden);
+  const clip = await page.evaluate(() => navigator.clipboard.readText());
+  ok(clip.includes('Headache') && clip.includes('Sara Ahmed') && clip.includes('Not a diagnosis'), 'copy as text puts the summary on the clipboard ' + JSON.stringify(clip.slice(0,120)) + (await txt('#toast')));
   // print media hides chrome
   await page.emulateMediaType('print');
   ok(await page.$eval('.nav', e => getComputedStyle(e).display) === 'none' && await page.$eval('#sheet', e => getComputedStyle(e).display) !== 'none', 'print CSS hides nav, shows sheet');
