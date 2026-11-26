@@ -18,6 +18,15 @@ Arabic and English, right-to-left ready, private by design.</p>
 <img src="docs/summary-ar.png" width="230" alt="Arabic summary">
 </p>
 
+## Screenshots
+
+Captured from the live site (https://yousefkhames.github.io/se7ty/).
+
+<p>
+  <img src="docs/screenshots/live-desktop.png" alt="se7ty desktop view" width="640">
+  <img src="docs/screenshots/live-mobile.png" alt="se7ty mobile view" width="200">
+</p>
+
 ## The problem
 
 In the doctor's room you are asked "since when?", "how bad?", "what did you take?". Most people answer from memory and forget half of it. Se7ty keeps the facts as they happen and turns them into one page you can hand over.
