@@ -1,5 +1,5 @@
 /* Se7ty service worker: cache the app shell so it opens offline after the first visit. */
-var CACHE = 'se7ty-shell-v1';
+var CACHE = 'se7ty-shell-v2';
 var FILES = ['./', 'index.html', 'css/style.css', 'js/i18n.js', 'js/core.js', 'js/app.js', 'assets/logo.svg', 'manifest.webmanifest'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); })); });
 self.addEventListener('activate', function (e) {

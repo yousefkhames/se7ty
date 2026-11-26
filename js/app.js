@@ -486,6 +486,7 @@
     fr.onload = function () {
       var r = C.importJSON(String(fr.result));
       if (!r.ok) { toast(t('importFail')); return; }
+      if ((state.symptoms.length || state.visits.length || state.meds.length) && !window.confirm(t('importConfirm'))) return;
       r.state.lang = lang; state = r.state; persist(); $('#settingsDlg').close(); render(); toast(t('imported'));
     };
     fr.readAsText(file);

@@ -55,6 +55,7 @@ tests/            unit tests (node:test) and a real-browser click-through
 python3 -m http.server 8741     # then open http://localhost:8741/
 npm test                        # 17 unit tests, no dependencies
 npm i && BASE=http://localhost:8741/ node tests/e2e.js   # browser click-through (needs Chrome)
+npm i puppeteer-core && BASE=http://localhost:8741/ node tests/flow.js   # data flow: export, wipe, import, hostile rows (12 checks)
 ```
 
 ## Tests

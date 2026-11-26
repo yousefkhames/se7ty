@@ -149,3 +149,12 @@ test('Arabic sample data translates every free-text field and stays valid', () =
   for (const x of a.meds) for (const k of ['name', 'dose', 'freq', 'reason', 'notes']) assert.ok(!latin.test(x[k]), k + ': ' + x[k]);
   assert.equal(C.sanitize(a).symptoms.length, a.symptoms.length);
 });
+
+test('impossible calendar dates are rejected (V8 Date.parse accepts 2026-02-30)', () => {
+  const C = require('../js/core.js');
+  assert.equal(C.normSymptom({ name: 'x', date: '2026-02-30', severity: 3 }).ok, false);
+  assert.equal(C.normSymptom({ name: 'x', date: '2026-04-31', severity: 3 }).ok, false);
+  assert.equal(C.normSymptom({ name: 'x', date: '2024-02-29', severity: 3 }).ok, true);
+  const imp = C.importJSON(JSON.stringify({ symptoms: [{ name: 'a', date: '2026-02-31', severity: 4 }, { name: 'b', date: '2026-03-01', severity: 4 }] }));
+  assert.equal(imp.state.symptoms.length, 1);
+});
