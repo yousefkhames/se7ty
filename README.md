@@ -84,3 +84,10 @@ npm i puppeteer-core && BASE=http://localhost:8741/ node tests/flow.js   # data 
 ## License
 
 MIT
+
+
+## Demo / portfolio project
+
+Static GitHub Pages site. Data stays in your browser. Sample data is fictional and results are not professional, legal, medical or financial advice.
+
+By Yousef Khames · من تطوير يوسف خميس
